@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Task & Note App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #00b894;
+            --danger-color: #d63031;
+            --warning-color: #fdcb6e;
+            --light-bg: #f5f6fa;
+            --dark-bg: #2f3542;
+            --text-dark: #2f3542;
+            --text-light: #636e72;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--text-dark);
+        }
+
+        /* Mobile Container */
+        .mobile-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #a29bfe);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Navigation Tabs */
+        nav.tabs {
+            display: flex;
+            background: var(--light-bg);
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        nav.tabs button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: var(--transition);
+            white-space: nowrap;
+            position: relative;
+        }
+
+        nav.tabs button.active {
+            color: var(--primary-color);
+        }
+
+        nav.tabs button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        /* Main Content */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5f4dd4;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #00a082;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            padding: 8px 12px;
+            width: auto;
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .btn-danger:hover {
+            background: #c23030;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge-high {
+            background: #fab1a0;
+            color: #d63031;
+        }
+
+        .badge-medium {
+            background: #fdcb6e;
+            color: #e17055;
+        }
+
+        .badge-low {
+            background: #a4de6c;
+            color: #27ae60;
+        }
+
+        .badge-complete {
+            background: #a4de6c;
+            color: #27ae60;
+        }
+
+        /* Task Checkbox */
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--secondary-color);
+        }
+
+        .task-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-content.completed {
+            opacity: 0.6;
+        }
+
+        .task-content.completed .card-title {
+            text-decoration: line-through;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), #a29bfe);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .stat-card.secondary {
+            background: linear-gradient(135deg, var(--secondary-color), #55efc4);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Note Colors */
+        .note-colors {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .color-option.selected {
+            border-color: var(--text-dark);
+            transform: scale(1.1);
+        }
+
+        .note-card {
+            background: #FFE5B4;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            padding: 20px;
+            min-height: 150px;
+        }
+
+        .note-card.color-1 { background: #FFE5B4; }
+        .note-card.color-2 { background: #FFB6C1; }
+        .note-card.color-3 { background: #B0E0E6; }
+        .note-card.color-4 { background: #BFEFFF; }
+        .note-card.color-5 { background: #E6E6FA; }
+        .note-card.color-6 { background: #F0FFF0; }
+
+        .note-content {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .note-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--light-bg);
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-light);
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Responsive */
+        @media (max-width: 360px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-container {
+                border-radius: 0;
+                height: 100vh;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary-color);
+        }
+
+        .spinner {
+            border: 3px solid var(--light-bg);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header>
+            <h1>📱 MyApp</h1>
+            <p>Task & Note Manager</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="tasks">Tasks</button>
+            <button class="tab-btn" data-tab="notes">Notes</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+        </nav>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2 style="margin-bottom: 20px; font-size: 20px;">Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-number" id="stat-total-tasks">0</div>
+                    </div>
+                    <div class="stat-card secondary">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-number" id="stat-completed-tasks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Tasks</div>
+                        <div class="stat-number" id="stat-pending-tasks">0</div>
+                    </div>
+                    <div class="stat-card secondary">
+                        <div class="stat-label">Total Notes</div>
+                        <div class="stat-number" id="stat-total-notes">0</div>
+                    </div>
+                </div>
+                <div id="dashboard-recent"></div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="tasks" class="tab-content">
+                <h2 style="margin-bottom: 20px; font-size: 20px;">My Tasks</h2>
+                
+                <!-- Add Task Form -->
+                <div class="card" style="background: var(--light-bg);">
+                    <div class="form-group">
+                        <label for="task-title">Task Title</label>
+                        <input type="text" id="task-title" placeholder="Enter task title...">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Description</label>
+                        <textarea id="task-description" placeholder="Enter task description..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="addTask()">+ Add Task</button>
+                </div>
+
+                <!-- Tasks List -->
+                <div id="tasks-list"></div>
+            </div>
+
+            <!-- Notes Tab -->
+            <div id="notes" class="tab-content">
+                <h2 style="margin-bottom: 20px; font-size: 20px;">My Notes</h2>
+                
+                <!-- Add Note Form -->
+                <div class="card" style="background: var(--light-bg);">
+                    <div class="form-group">
+                        <label for="note-title">Note Title</label>
+                        <input type="text" id="note-title" placeholder="Enter note title...">
+                    </div>
+                    <div class="form-group">
+                        <label for="note-content">Content</label>
+                        <textarea id="note-content" placeholder="Enter note content..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <div class="note-colors">
+                            <div class="color-option selected" style="background: #FFE5B4;" onclick="selectNoteColor(this, '#FFE5B4')"></div>
+                            <div class="color-option" style="background: #FFB6C1;" onclick="selectNoteColor(this, '#FFB6C1')"></div>
+                            <div class="color-option" style="background: #B0E0E6;" onclick="selectNoteColor(this, '#B0E0E6')"></div>
+                            <div class="color-option" style="background: #BFEFFF;" onclick="selectNoteColor(this, '#BFEFFF')"></div>
+                            <div class="color-option" style="background: #E6E6FA;" onclick="selectNoteColor(this, '#E6E6FA')"></div>
+                            <div class="color-option" style="background: #F0FFF0;" onclick="selectNoteColor(this, '#F0FFF0')"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="addNote()">+ Add Note</button>
+                </div>
+
+                <!-- Notes List -->
+                <div id="notes-list"></div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <h2 style="margin-bottom: 20px; font-size: 20px;">Settings</h2>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">App Settings</h3>
+                    <div class="form-group">
+                        <label for="app-theme">Theme</label>
+                        <select id="app-theme">
+                            <option value="light" selected>Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="app-lang">Language</label>
+                        <select id="app-lang">
+                            <option value="en" selected>English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;">Data Management</h3>
+                    <button class="btn btn-danger" onclick="exportData()">📥 Export Data</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 10px;">About App</h3>
+                    <p style="font-size: 12px; color: var(--text-light); line-height: 1.6;">
+                        <strong>Version:</strong> 1.0.0<br>
+                        <strong>Developer:</strong> Digital Shende<br>
+                        <strong>Tech Stack:</strong> Flask, HTML5, CSS3, Vanilla JS<br>
+                        <strong>License:</strong> MIT
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2024 MyApp | Mobile Task & Note Manager</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== Global Variables ====================
+        let currentNoteColor = '#FFE5B4';
+        let allTasks = [];
+        let allNotes = [];
+
+        // ==================== Tab Navigation ====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Remove active class from all buttons and contents
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                e.target.classList.add('active');
+                const tabId = e.target.dataset.tab;
+                document.getElementById(tabId).classList.add('active');
+                
+                // Load tab data
+                if (tabId === 'tasks') {
+                    loadTasks();
+                } else if (tabId === 'notes') {
+                    loadNotes();
+                } else if (tabId === 'dashboard') {
+                    loadDashboard();
+                }
+            });
+        });
+
+        // ==================== API Functions ====================
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(endpoint, options);
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                showNotification('Error: ' + error.message, 'error');
+                return null;
+            }
+        }
+
+        // ==================== Task Functions ====================
+        async function addTask() {
+            const title = document.getElementById('task-title').value.trim();
+            const description = document.getElementById('task-description').value.trim();
+            const priority = document.getElementById('task-priority').value;
+
+            if (!title) {
+                showNotification('Please enter a task title!', 'warning');
+                return;
+            }
+
+            const taskData = {
+                title: title,
+                description: description,
+                priority: priority
+            };
+
+            const result = await apiCall('/api/tasks', 'POST', taskData);
+            
+            if (result && result.id) {
+                allTasks.push(result);
+                showNotification('Task added successfully! ✅', 'success');
+                
+                // Clear form
+                document.getElementById('task-title').value = '';
+                document.getElementById('task-description').value = '';
+                document.getElementById('task-priority').value = 'medium';
+                
+                // Reload tasks
+                loadTasks();
+            }
+        }
+
+        async function loadTasks() {
+            const result = await apiCall('/api/tasks', 'GET');
+            
+            if (result && Array.isArray(result)) {
+                allTasks = result;
+                renderTasks();
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-list');
+            
+            if (allTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>No tasks yet</h3>
+                        <p>Create your first task to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = allTasks.map(task => `
+                <div class="card">
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox" 
+                            ${task.completed ? 'checked' : ''} 
+                            onchange="toggleTask(${task.id})">
+                        <div class="task-content ${task.completed ? 'completed' : ''}">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <div class="card-title">${escapeHtml(task.title)}</div>
+                                <span class="badge badge-${task.priority}">${task.priority.toUpperCase()}</span>
+                            </div>
+                            <p style="font-size: 13px; color: var(--text-light); margin-top: 5px;">
+                                ${escapeHtml(task.description)}
+                            </p>
+                            <div class="card-meta">
+                                Created: ${new Date(task.created_at).toLocaleDateString()}
+                            </div>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function toggleTask(taskId) {
+            const task = allTasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                await apiCall(`/api/tasks/${taskId}`, 'PUT', task);
+                renderTasks();
+                loadDashboard();
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            
+            await apiCall(`/api/tasks/${taskId}`, 'DELETE');
+            allTasks = allTasks.filter(t => t.id !== taskId);
+            renderTasks();
+            loadDashboard();
+            showNotification('Task deleted! 🗑️', 'success');
+        }
+
+        // ==================== Note Functions ====================
+        function selectNoteColor(element, color) {
+            document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            currentNoteColor = color;
+        }
+
+        async function addNote() {
+            const title = document.getElementById('note-title').value.trim();
+            const content = document.getElementById('note-content').value.trim();
+
+            if (!title || !content) {
+                showNotification('Please enter both title and content!', 'warning');
+                return;
+            }
+
+            const noteData = {
+                title: title,
+                content: content,
+                color: currentNoteColor
+            };
+
+            const result = await apiCall('/api/notes', 'POST', noteData);
+            
+            if (result && result.id) {
+                allNotes.push(result);
+                showNotification('Note created! 📝', 'success');
+                
+                // Clear form
+                document.getElementById('note-title').value = '';
+                document.getElementById('note-content').value = '';
+                
+                // Reset color to default
+                document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
+                document.querySelector('.color-option').classList.add('selected');
+                currentNoteColor = '#FFE5B4';
+                
+                // Reload notes
+                loadNotes();
+            }
+        }
+
+        async function loadNotes() {
+            const result = await apiCall('/api/notes', 'GET');
+            
+            if (result && Array.isArray(result)) {
+                allNotes = result;
+                renderNotes();
+            }
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-list');
+            
+            if (allNotes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>No notes yet</h3>
+                        <p>Create your first note to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = allNotes.map(note => `
+                <div class="card note-card" style="background: ${note.color};">
+                    <button class="btn btn-danger note-delete" onclick="deleteNote(${note.id})">Delete</button>
+                    <div class="card-title">${escapeHtml(note.title)}</div>
+                    <div class="note-content" style="margin-top: 10px;">${escapeHtml(note.content)}</div>
+                    <div class="card-meta" style="margin-top: 15px;">
+                        ${new Date(note.created_at).toLocaleDateString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteNote(noteId) {
+            if (!confirm('Are you sure you want to delete this note?')) return;
+            
+            await apiCall(`/api/notes/${noteId}`, 'DELETE');
+            allNotes = allNotes.filter(n => n.id !== noteId);
+            renderNotes();
+            loadDashboard();
+            showNotification('Note deleted! 🗑️', 'success');
+        }
+
+        // ==================== Dashboard Functions ====================
+        async function loadDashboard() {
+            const stats = await apiCall('/api/stats', 'GET');
+            
+            if (stats) {
+                document.getElementById('stat-total-tasks').textContent = stats.total_tasks;
+                document.getElementById('stat-completed-tasks').textContent = stats.completed_tasks;
+                document.getElementById('stat-pending-tasks').textContent = stats.pending_tasks;
+                document.getElementById('stat-total-notes').textContent = stats.total_notes;
+            }
+
+            // Render recent items
+            const recentContainer = document.getElementById('dashboard-recent');
+            let recentHtml = '<h3 style="margin-top: 20px; margin-bottom: 15px;">Recent Activity</h3>';
+            
+            const recentTasks = allTasks.slice(-3).reverse();
+            const recentNotes = allNotes.slice(-3).reverse();
+
+            if (recentTasks.length > 0) {
+                recentHtml += '<h4 style="font-size: 14px; margin-bottom: 10px;">Recent Tasks</h4>';
+                recentHtml += recentTasks.map(task => `
+                    <div class="card" style="margin-bottom: 10px;">
+                        <div class="card-title">${escapeHtml(task.title)}</div>
+                        <span class="badge badge-${task.priority}">${task.priority.toUpperCase()}</span>
+                    </div>
+                `).join('');
+            }
+
+            if (recentNotes.length > 0) {
+                recentHtml += '<h4 style="font-size: 14px; margin: 15px 0 10px 0;">Recent Notes</h4>';
+                recentHtml += recentNotes.map(note => `
+                    <div class="card" style="background: ${note.color}; margin-bottom: 10px;">
+                        <div class="card-title">${escapeHtml(note.title)}</div>
+                    </div>
+                `).join('');
+            }
+
+            if (recentTasks.length === 0 && recentNotes.length === 0) {
+                recentHtml += '<p style="color: var(--text-light); text-align: center;">No recent activity</p>';
+            }
+
+            recentContainer.innerHTML = recentHtml;
+        }
+
+        // ==================== Settings Functions ====================
+        function exportData() {
+            const data = {
+                tasks: allTasks,
+                notes: allNotes,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `myapp-export-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Data exported successfully! 📥', 'success');
+        }
+
+        function clearAllData() {
+            if (!confirm('Are you sure? This will delete ALL tasks and notes! This cannot be undone.')) return;
+            
+            allTasks = [];
+            allNotes = [];
+            showNotification('All data cleared! 🗑️', 'success');
+            loadDashboard();
+            renderTasks();
+            renderNotes();
+        }
+
+        // ==================== Utility Functions ====================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--secondary-color)' : type === 'error' ? 'var(--danger-color)' : type === 'warning' ? 'var(--warning-color)' : 'var(--primary-color)'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: var(--border-radius);
+                box-shadow: var(--box-shadow);
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                font-weight: 600;
+                max-width: 300px;
+            `;
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ==================== Initial Load ====================
+        window.addEventListener('load', () => {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>
